@@ -4,7 +4,7 @@
 import fs from "node:fs";
 const P = JSON.parse(fs.readFileSync("places.json", "utf8")).filter((p) => p.lat);
 const CATS = {
-  event: { label: "January events", color: "#E0457B" },
+  event: { label: "Events", color: "#E0457B" },
   free: { label: "Free", color: "#1B9E5A" },
   indoor: { label: "Indoor", color: "#1B1BD6" },
   museum: { label: "Exhibitions", color: "#B7791F" },
