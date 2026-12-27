@@ -11,8 +11,10 @@ const CATS = {
   travel: { label: "Airport", color: "#5A5D78" },
 };
 const esc = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const gmap = (p) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-const nmap = (p) => `https://map.naver.com/p/search/${encodeURIComponent(p.ko)}`;
+// 지도 앱 버튼: 좌표가 아니라 등록된 장소 이름(place)으로 검색해야 장소 정보가 뜬다 (좌표만 넣으면 '핀 고정 위치'만 나옴)
+const gmap = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place || p.ko)}`;
+// 네이버: 장소 이름 + 지도 중심(c=경도,위도)을 함께 넣어 근처 결과가 먼저 나오게
+const nmap = (p) => `https://map.naver.com/p/search/${encodeURIComponent(p.place || p.ko)}?c=${p.lng},${p.lat},15,0,0,0,dh`;
 const data = P.map((p) => ({ ...p, g: gmap(p), n: nmap(p) }));
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
