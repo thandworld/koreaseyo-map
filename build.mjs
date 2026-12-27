@@ -45,7 +45,7 @@ const html = `<!doctype html>
 <div id="map"></div>
 <ul id="list"></ul>
 <footer>Dates, hours and prices were checked against official sources in December 2026 and can change. Check before you go.<br>
-Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="koreaseyo-map.kml">Download for Google My Maps (KML)</a> · Follow <a href="https://www.instagram.com/koreaseyo/">@koreaseyo</a></footer>
+Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="koreaseyo-map.kml">Download for Google My Maps (KML)</a> · Follow <a href="https://www.instagram.com/koreaseyo/">@koreaseyo</a> · <a href="../">← All links</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const CATS=${JSON.stringify(CATS)};
@@ -78,10 +78,42 @@ Object.entries(CATS).forEach(([k,c])=>{if(!P.some(p=>p.cat===k))return;const b=d
  b.onclick=()=>{active.has(k)?active.delete(k):active.add(k);b.classList.toggle("on");render();};chips.appendChild(b);});
 render();
 </script></body></html>`;
-fs.writeFileSync("index.html", html);
+fs.mkdirSync("map", { recursive: true });
+fs.writeFileSync("map/index.html", html);
 const kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Koreaseyo Map</name>
 ${Object.entries(CATS).map(([k, c]) => `<Folder><name>${esc(c.label)}</name>${P.filter((p) => p.cat === k).map((p) => `<Placemark><name>${esc(p.name)}</name><description>${esc([p.ko, p.note, p.when, p.price].filter(Boolean).join(" · "))}</description><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`).join("")}</Folder>`).join("\n")}
 </Document></kml>`;
-fs.writeFileSync("koreaseyo-map.kml", kml);
+fs.writeFileSync("map/koreaseyo-map.kml", kml);
+fs.writeFileSync("index.html", hub());
 console.log("ok", P.length, "places");
+
+// ---------- 첫 화면: 링크 모음 (프로필 링크가 가리키는 곳) ----------
+// 버튼을 늘릴 때는 LINKS에 한 줄 더한다
+function hub() {
+  const LINKS = [
+    { label: "🗺️ Koreaseyo Map: every place we post", href: "map/", main: true },
+    { label: "📸 Instagram @koreaseyo", href: "https://www.instagram.com/koreaseyo/" },
+  ];
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koreaseyo · Your local guide to Korea</title>
+<meta name="description" content="Koreaseyo: what's on in Korea every month, tips Koreans actually use, and every place we post on one map.">
+<meta property="og:title" content="Koreaseyo · Your local guide to Korea"><meta property="og:image" content="assets/koreaseyo-logo-320.png">
+<link rel="icon" href="assets/koreaseyo-logo-320.png">
+<style>
+ *{box-sizing:border-box;margin:0;padding:0} body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#1B1BD6;color:#fff;min-height:100vh;display:flex;justify-content:center}
+ main{width:100%;max-width:460px;padding:48px 20px;text-align:center}
+ img{width:104px;height:104px;border-radius:50%;border:3px solid #fff}
+ h1{font-size:24px;margin-top:14px} .bio{font-size:15px;line-height:1.5;opacity:.92;margin-top:8px}
+ a.btn{display:block;margin-top:14px;padding:16px;border-radius:16px;background:#fff;color:#10123A;text-decoration:none;font-weight:800;font-size:16px}
+ a.btn.main{background:#FFE14D}
+ footer{font-size:12px;opacity:.7;margin-top:28px}
+</style></head><body><main>
+<img src="assets/koreaseyo-logo-320.png" alt="Koreaseyo logo">
+<h1>Koreaseyo</h1>
+<p class="bio">Your local guide to Korea 🇰🇷<br>What's on every month · Tips Koreans actually use</p>
+${LINKS.map((l) => `<a class="btn${l.main ? " main" : ""}" href="${l.href}">${l.label}</a>`).join("\n")}
+<footer>© Koreaseyo</footer>
+</main></body></html>`;
+}
