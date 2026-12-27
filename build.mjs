@@ -1,4 +1,5 @@
-// places.json → index.html (Koreaseyo 지도 페이지, 한 장짜리) + koreaseyo-jan-2027.kml (구글 내 지도 가져오기용)
+// places.json → index.html (Koreaseyo 지도 페이지, 한 장짜리) + koreaseyo-map.kml (구글 내 지도 가져오기용)
+// 주소·이름은 고정, 페이지 안에서 달을 고른다 (처음엔 가장 최근 달). 장소마다 month: "2027-01"
 // 실행: node build.mjs
 import fs from "node:fs";
 const P = JSON.parse(fs.readFileSync("places.json", "utf8")).filter((p) => p.lat);
@@ -15,8 +16,8 @@ const nmap = (p) => `https://map.naver.com/p/search/${encodeURIComponent(p.ko)}`
 const data = P.map((p) => ({ ...p, g: gmap(p), n: nmap(p) }));
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Koreaseyo · Seoul in January 2027 map</title>
-<meta name="description" content="Every place from Koreaseyo's January 2027 posts on one map: winter events, free spots, indoor places and exhibitions in Seoul.">
+<title>Koreaseyo Map · every place from our posts</title>
+<meta name="description" content="Every place from Koreaseyo's posts on one map, month by month: events, free spots, indoor places and exhibitions in Seoul.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
  :root{--cobalt:#1B1BD6;--ink:#10123A;--paper:#F7F7F5;--sun:#FFE14D;--mute:#5A5D78}
@@ -24,6 +25,7 @@ const html = `<!doctype html>
  header{padding:20px 18px 12px;background:var(--cobalt);color:#fff} header b{font-size:14px;opacity:.85;letter-spacing:.04em}
  h1{font-size:26px;line-height:1.15;margin-top:6px} h1 mark{background:var(--sun);color:var(--ink);padding:0 .15em}
  header p{font-size:14px;opacity:.9;margin-top:8px}
+ .months{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 0;background:#fff} .mo{border:0;background:#f0f0f5;color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer} .mo.on{background:var(--ink);color:#fff}
  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:#fff;position:sticky;top:0;z-index:1000;border-bottom:1px solid #e6e6ee}
  .chip{border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
  .chip.on{background:var(--c);color:#fff}
@@ -37,13 +39,13 @@ const html = `<!doctype html>
  footer{font-size:12px;color:var(--mute);padding:0 18px 30px;line-height:1.5} footer a{color:var(--cobalt)}
  .leaflet-popup-content{font-family:inherit;font-size:13px} .leaflet-popup-content b{font-size:14px}
 </style></head><body>
-<header><b>KOREASEYO</b><h1>Seoul in January 2027:<br><mark>every place</mark> from our posts</h1>
+<header><b>KOREASEYO MAP</b><h1><mark>Every place</mark><br>from our posts</h1>
 <p>Tap a pin or a card. Open it in Google Maps or Naver Map (Naver works better for directions in Korea).</p></header>
-<div class="chips" id="chips"></div>
+<div class="months" id="months"></div><div class="chips" id="chips"></div>
 <div id="map"></div>
 <ul id="list"></ul>
 <footer>Dates, hours and prices were checked against official sources in December 2026 and can change. Check before you go.<br>
-Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="koreaseyo-jan-2027.kml">Download for Google My Maps (KML)</a> · Follow <a href="https://www.instagram.com/koreaseyo/">@koreaseyo</a></footer>
+Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="koreaseyo-map.kml">Download for Google My Maps (KML)</a> · Follow <a href="https://www.instagram.com/koreaseyo/">@koreaseyo</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const CATS=${JSON.stringify(CATS)};
@@ -52,12 +54,17 @@ const map=L.map("map",{scrollWheelZoom:false});
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const markers={};let active=new Set(Object.keys(CATS));
+const MONTHS=[...new Set(P.map(p=>p.month))].sort();let month=MONTHS[MONTHS.length-1];
+const mlabel=m=>new Date(m+"-01T00:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});
+const mbox=document.getElementById("months");
+[...MONTHS].reverse().concat(["all"]).forEach(m=>{const b=document.createElement("button");b.className="mo"+(m===month?" on":"");b.textContent=m==="all"?"All months":mlabel(m);
+ b.onclick=()=>{month=m;[...mbox.children].forEach(x=>x.classList.toggle("on",x===b));render();};mbox.appendChild(b);});
 P.forEach(p=>{const c=CATS[p.cat].color;
  markers[p.id]=L.circleMarker([p.lat,p.lng],{radius:9,color:"#fff",weight:2,fillColor:c,fillOpacity:1})
  .bindPopup("<b>"+esc(p.name)+"</b><br>"+esc(p.when||p.note)+"<br><a href='"+p.g+"' target='_blank'>Google Maps</a> · <a href='"+p.n+"' target='_blank'>Naver Map</a>");});
 function render(){
  const list=document.getElementById("list");list.innerHTML="";const shown=[];
- P.forEach(p=>{const on=active.has(p.cat);on?markers[p.id].addTo(map):markers[p.id].remove();if(!on)return;shown.push([p.lat,p.lng]);
+ P.forEach(p=>{const on=active.has(p.cat)&&(month==="all"||p.month===month);on?markers[p.id].addTo(map):markers[p.id].remove();if(!on)return;shown.push([p.lat,p.lng]);
   const li=document.createElement("li");const c=CATS[p.cat];
   li.innerHTML="<span class='tag' style='background:"+c.color+"'>"+c.label+"</span><h3>"+esc(p.name)+"<span class='ko'>"+esc(p.ko)+"</span></h3>"+
    "<p class='note'>"+esc(p.note)+"</p><p class='meta'>"+[p.when,p.price].filter(Boolean).map(esc).join(" · ")+(p.post?"<br>From our post: "+esc(p.post):"")+"</p>"+
@@ -73,8 +80,8 @@ render();
 </script></body></html>`;
 fs.writeFileSync("index.html", html);
 const kml = `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Koreaseyo · Seoul in January 2027</name>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Koreaseyo Map</name>
 ${Object.entries(CATS).map(([k, c]) => `<Folder><name>${esc(c.label)}</name>${P.filter((p) => p.cat === k).map((p) => `<Placemark><name>${esc(p.name)}</name><description>${esc([p.ko, p.note, p.when, p.price].filter(Boolean).join(" · "))}</description><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`).join("")}</Folder>`).join("\n")}
 </Document></kml>`;
-fs.writeFileSync("koreaseyo-jan-2027.kml", kml);
+fs.writeFileSync("koreaseyo-map.kml", kml);
 console.log("ok", P.length, "places");
