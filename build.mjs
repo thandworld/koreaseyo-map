@@ -1,5 +1,6 @@
 // places.json → index.html (Koreaseyo 지도 페이지, 한 장짜리) + koreaseyo-map.kml (구글 내 지도 가져오기용)
-// 주소·이름은 고정, 페이지 안에서 달을 고른다 (처음엔 가장 최근 달). 장소마다 month: "2027-01"
+// 주소·이름은 고정, 페이지 안에서 달을 고른다 (처음엔 이번 달, 없으면 지난 달 중 가장 최근). 장소마다 month: "2027-01"
+// end: "2027-01-01" 을 넣으면 그날(한국 시간)이 지나면 지도에서 숨긴다 (하루짜리 행사용)
 // 실행: node build.mjs
 import fs from "node:fs";
 const P = JSON.parse(fs.readFileSync("places.json", "utf8")).filter((p) => p.lat);
@@ -8,6 +9,9 @@ const CATS = {
   free: { label: "Free", color: "#1B9E5A" },
   indoor: { label: "Indoor", color: "#1B1BD6" },
   museum: { label: "Exhibitions", color: "#B7791F" },
+  food: { label: "Food", color: "#E8590C" },
+  sights: { label: "Sights", color: "#7048E8" },
+  trip: { label: "Day trips", color: "#0B7285" },
   travel: { label: "Airport", color: "#5A5D78" },
 };
 const esc = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -19,7 +23,7 @@ const data = P.map((p) => ({ ...p, g: gmap(p), n: nmap(p) }));
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Koreaseyo Map · every place from our posts</title>
-<meta name="description" content="Every place from Koreaseyo's posts on one map, month by month: events, free spots, indoor places and exhibitions in Seoul.">
+<meta name="description" content="Every place from Koreaseyo's posts on one map, month by month: events, free spots, food, palaces and day trips in Korea.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
  :root{--cobalt:#1B1BD6;--ink:#10123A;--paper:#F7F7F5;--sun:#FFE14D;--mute:#5A5D78}
@@ -51,12 +55,14 @@ Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const CATS=${JSON.stringify(CATS)};
-const P=${JSON.stringify(data)};
+const TODAY=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const P=${JSON.stringify(data)}.filter(p=>!p.end||TODAY<=p.end);
 const map=L.map("map",{scrollWheelZoom:false});
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const markers={};let active=new Set(Object.keys(CATS));
-const MONTHS=[...new Set(P.map(p=>p.month))].sort();let month=MONTHS[MONTHS.length-1];
+const MONTHS=[...new Set(P.map(p=>p.month))].sort();const NOW=TODAY.slice(0,7);
+let month=MONTHS.includes(NOW)?NOW:(MONTHS.filter(m=>m<NOW).pop()||MONTHS[0]);
 const mlabel=m=>new Date(m+"-01T00:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});
 const mbox=document.getElementById("months");
 [...MONTHS].reverse().concat(["all"]).forEach(m=>{const b=document.createElement("button");b.className="mo"+(m===month?" on":"");b.textContent=m==="all"?"All months":mlabel(m);
