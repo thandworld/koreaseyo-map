@@ -362,32 +362,35 @@
  {
   "id": "doredore",
   "cat": "food",
-  "name": "DORÉ DORÉ Seongsu pop-up",
-  "ko": "도레도레 성수 팝업",
+  "name": "DORÉ DORÉ Seongsu pop-up store",
+  "ko": "도레도레 성수팝업스토어",
   "note": "The mochi cheesecake Justin Bieber tried. Walk-in only, can sell out before closing",
   "when": "Daily 12:00–20:00 · until Feb 28",
   "price": "₩15,900–19,800 a slice",
   "post": "Viral desserts (Dec 31)",
-  "lat": 37.54048,
-  "lng": 127.05601,
-  "osm": "성수동2가 321-104 (근사 좌표)",
+  "lat": 37.5413,
+  "lng": 127.0552,
+  "osm": "성동구 성수이로7가길 19 1층 (거리 중심 좌표, 네이버 place 3739373565)",
   "month": "2027-01",
-  "place": "도레도레 성수"
+  "place": "도레도레 성수 팝업",
+  "nid": "3739373565",
+  "checked": "2026-12-29 (Naver Map)"
  },
  {
   "id": "farben",
   "cat": "food",
-  "name": "Café Farben (DORÉ DORÉ cakes)",
-  "ko": "카페 파르벤",
+  "name": "DORÉ DORÉ pop-up @ Café Farben",
+  "ko": "도레도레 팝업 @카페 파벤점",
   "note": "Also sells the DORÉ DORÉ mochi cheesecake",
   "when": "12:00–20:00",
   "price": "₩15,900–19,800 a slice",
   "post": "Viral desserts (Dec 31)",
   "lat": 37.540975,
   "lng": 127.055445,
-  "osm": "파벤(Far ben), 65, 성수이로, 성수동2가, 성동구, 서울특별시",
+  "osm": "성수이로 65 협성빌딩 1층",
   "month": "2027-01",
-  "place": "카페 파르벤"
+  "place": "도레도레 팝업 카페 파벤점",
+  "checked": "2026-12-29 (Naver Map)"
  },
  {
   "id": "saddler",
@@ -402,7 +405,9 @@
   "lng": 127.024921,
   "osm": "10, 도산대로17길, 가로수길, 신사동, 강남구, 서울특별시",
   "month": "2027-01",
-  "place": "새들러하우스"
+  "place": "새들러하우스",
+  "nid": "38328122",
+  "checked": "2026-12-29 (Naver Map)"
  },
  {
   "id": "seokchon",
