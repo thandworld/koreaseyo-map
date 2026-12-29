@@ -586,5 +586,20 @@
   "osm": "대관령양떼목장 매표소, 대관령면, 평창군, 강원특별자치도",
   "month": "2027-02",
   "place": "대관령양떼목장"
+ },
+ {
+  "id": "grandsale",
+  "cat": "free",
+  "name": "Korea Grand Sale Info Center",
+  "ko": "코리아그랜드세일 안내소 (눈스퀘어 1층)",
+  "note": "Ask about flight, Olive Young and hotel deals for foreign visitors",
+  "when": "Dec 23 – Feb 13 · 11:00–20:00",
+  "price": "Free",
+  "post": "Korea Grand Sale (Jan 5)",
+  "lat": 37.563401,
+  "lng": 126.982874,
+  "osm": "눈스퀘어, 14, 명동길, 명동2가, 중구, 서울특별시",
+  "month": "2027-01",
+  "place": "눈스퀘어"
  }
 ]
